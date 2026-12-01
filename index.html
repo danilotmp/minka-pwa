@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="https://static.wixstatic.com/media/16b791_bc5ee8f8d8fe4e8d80c935db3aafd599~mv2.png">
-<link rel="apple-touch-icon" href="https://static.wixstatic.com/media/16b791_313a210ae33b4d29914a7cb3556419fe~mv2.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <title>Minka</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -198,9 +198,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
   <div class="guide" id="guideIos"><strong>📱 Para instalar en iPhone/iPad:</strong><br>1. Toca el ícono de compartir <span style="font-size:14px">⬆</span> (barra inferior de Safari)<br>2. Desplaza y selecciona <b>"Agregar a pantalla de inicio"</b><br>3. Toca <b>"Agregar"</b> en la esquina superior<br><br><strong>📱 To install on iPhone/iPad:</strong><br>1. Tap the share icon <span style="font-size:14px">⬆</span> (Safari bottom bar)<br>2. Scroll down and tap <b>"Add to Home Screen"</b><br>3. Tap <b>"Add"</b> in the top corner</div>
 </div>
 </div>
-<div id="installBanner" class="install-banner" role="button" tabindex="0" aria-label="Instalar acceso directo">
+<div id="installBanner" class="install-banner" role="button" tabindex="0" aria-label="Instalar app Minka">
   <img class="ib-logo" src="https://static.wixstatic.com/media/16b791_bc5ee8f8d8fe4e8d80c935db3aafd599~mv2.png" alt="">
-  <div class="ib-text"><strong>Instalar acceso directo</strong><span>Add Minka to your home screen · Tap to install</span></div>
+  <div class="ib-text"><strong>Instalar app Minka</strong><span>Install the Minka app · Tap to install</span></div>
   <button type="button" class="ib-close" id="installBannerClose" aria-label="Cerrar">&times;</button>
 </div>
 <div id="pwaHub" class="hidden">
@@ -377,7 +377,13 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
       var g=document.getElementById('guideIos');
       if(g){g.style.display='block';document.getElementById('installCard').classList.add('active');}
       else{alert('En iPhone: Safari → Compartir → Agregar a pantalla de inicio');}
+      return;
     }
+    // Chrome aún no ofreció la instalación (o ya está instalada): instalar desde el menú del navegador
+    var esI=!window.MinkaPwaLang||window.MinkaPwaLang.isEs();
+    alert(esI
+      ?'Para instalar la app Minka:\n\nChrome: menú ⋮ (arriba a la derecha) → "Instalar aplicación".\n\nSi solo ves "Agregar a pantalla principal", elige "Instalar" (no "Crear acceso directo").\nSi ya la instalaste, ábrela desde tus aplicaciones.'
+      :'To install the Minka app:\n\nChrome: menu ⋮ (top right) → "Install app".\n\nIf you only see "Add to Home screen", choose "Install" (not "Create shortcut").\nIf already installed, open it from your apps.');
   }
   function updateInstallBannerVisibility(){
     var banner=document.getElementById('installBanner');
@@ -476,7 +482,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
     webFrameOpen=true;
     if(hub)hub.classList.add('hidden');
     document.getElementById('installCard').classList.remove('active');
-    document.getElementById('btnCloseWeb').style.display='block';
+    // "← Inicio" vuelve al hub del huésped; el admin no tiene hub (abre directo el calendario) → oculto
+    document.getElementById('btnCloseWeb').style.display=isAdminToken?'none':'block';
     document.getElementById('btnWeb').style.display=token?'flex':'none';
     window.addEventListener('resize',resizeFrame);
   }
@@ -749,7 +756,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
     setText('doorAccessTitle',es?'Apertura de puerta':'Door access');
     var ib=document.querySelector('#installBanner .ib-text');
     if(ib){
-      ib.innerHTML=es?'<strong>Instalar acceso directo</strong><span>Toca para añadir Minka a tu pantalla de inicio</span>':'<strong>Install shortcut</strong><span>Tap to add Minka to your home screen</span>';
+      ib.innerHTML=es?'<strong>Instalar app Minka</strong><span>Toca para instalar la aplicación en tu teléfono</span>':'<strong>Install the Minka app</strong><span>Tap to install the app on your phone</span>';
     }
     var fab=document.getElementById('btnDoor');
     if(fab)fab.setAttribute('aria-label',es?'Apertura de puerta':'Door access');
